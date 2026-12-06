@@ -1,13 +1,17 @@
 /* BASE: resets and page-level styles. No components here. */
 *, *::before, *::after { box-sizing: border-box; }
 
+html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+
 body {
   margin: 0;
   font-family: var(--font);
   font-size: 1rem;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--color-text);
   background: var(--color-bg);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -16,6 +20,7 @@ a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; color: inherit; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+::selection { background: var(--color-brand-soft); }
 
 [hidden] { display: none !important; } /* the hidden attribute always wins over other display rules */
 
@@ -30,5 +35,17 @@ fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 /* Helper: vertical spacing between children */
 .stack { display: grid; gap: var(--space-3); }
 
+/* Each screen fades up when it opens, and its cards follow one after another */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.screen > * { animation: rise .45s var(--ease) both; }
+.stack > *, .stack-grid > * { animation: rise .5s var(--ease) both; }
+.stack > :nth-child(2) { animation-delay: .05s; }
+.stack > :nth-child(3) { animation-delay: .1s; }
+.stack > :nth-child(4) { animation-delay: .15s; }
+.stack > :nth-child(n+5) { animation-delay: .2s; }
+
 /* Respect people who turn animations off in their phone settings */
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

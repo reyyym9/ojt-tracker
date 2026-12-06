@@ -84,7 +84,12 @@ export function ensureDriveToken() {
   return pendingToken;
 }
 
-const driveRedirectUri = () => new URL('settings.html', location.href).href;
+const driveRedirectUri = () => {
+  const url = new URL('settings.html', location.href);
+  // Google OAuth is registered for localhost, not the equivalent 127.0.0.1 host.
+  if (url.hostname === '127.0.0.1') url.hostname = 'localhost';
+  return url.href;
+};
 
 async function connectDriveWeb() {
   const state = hex(crypto.getRandomValues(new Uint8Array(16)));

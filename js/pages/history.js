@@ -1,5 +1,5 @@
 // HISTORY (history.html): every logged day, as a list or as a month calendar.
-import { $, esc, fmt, parseKey, monthShort, weekday, longDate, keyOf, todayKey, mondayOf, addDays } from '../util.js';
+import { $, esc, fmt, parseKey, monthShort, weekday, longDate, shortDate, keyOf, todayKey, mondayOf, addDays } from '../util.js';
 import { getSettings, allDays } from '../store.js';
 import { dayMin, lateMin, overtimeMin, dayStatus, isLogged, firstLoggedKey, weekNumber } from '../calc.js';
 
@@ -10,20 +10,63 @@ const entries = Object.entries(days).filter(([, day]) => isLogged(day)).sort((a,
 // ================= LIST VIEW =================
 const row = ([key, day]) => {
   const late = lateMin(day, settings) > 0, overtime = overtimeMin(day, settings) > 0, status = dayStatus(day);
+  const photos = day.images.length;
+  const tags = [
+    late ? '<span class="tag tag-late">Late</span>' : '',
+    overtime ? '<span class="tag tag-over">Overtime</span>' : '',
+    status === 'open' ? '<span class="tag">In progress</span>' : '',
+    status === 'needs-notes' ? '<span class="tag tag-over">Needs notes</span>' : '',
+    photos ? `<span class="tag">${photos} photo${photos > 1 ? 's' : ''}</span>` : '',
+  ].join('');
   return `
-    <a class="day-item" href="edit-day.html?date=${key}">
+    <a class="day-item day-item-${status}" href="edit-day.html?date=${key}">
       <div class="day-date"><span class="day-number">${parseKey(key).getDate()}</span><span class="day-month">${monthShort(key)}</span></div>
       <div class="day-info">
-        <p class="day-weekday">${weekday(key)}${late ? ' <span class="tag tag-late">Late</span>' : ''}${overtime ? ' <span class="tag tag-over">Overtime</span>' : ''}${status === 'open' ? ' <span class="tag">In progress</span>' : ''}${status === 'needs-notes' ? ' <span class="tag tag-over">Needs notes</span>' : ''}${day.images.length ? ` <span class="tag">${day.images.length} photo${day.images.length > 1 ? 's' : ''}</span>` : ''}</p>
+        <p class="day-weekday">${weekday(key)}</p>
+        <div class="day-tags">${tags}</div>
         <p class="day-note">${esc(day.tasks) || 'No notes yet'}</p>
       </div>
       <p class="day-hours">${status === 'open' ? 'Open' : fmt(dayMin(day))}</p>
     </a>`;
 };
 
+// Three small totals at the top
+const workedDays = entries.filter(([, day]) => dayMin(day) > 0);
+const totalMin = workedDays.reduce((sum, [, day]) => sum + dayMin(day), 0);
+const summary = `
+  <div class="summary-strip">
+    <div class="summary-item"><p class="summary-value">${fmt(totalMin)}</p><p class="summary-label">Total worked</p></div>
+    <div class="summary-item"><p class="summary-value">${workedDays.length}</p><p class="summary-label">Days logged</p></div>
+    <div class="summary-item"><p class="summary-value">${workedDays.length ? fmt(totalMin / workedDays.length) : '0h 00m'}</p><p class="summary-label">Average a day</p></div>
+  </div>`;
+
+// Days grouped by OJT week, newest week first
+const weeks = new Map();
+for (const entry of entries) {
+  const monday = mondayOf(entry[0]);
+  if (!weeks.has(monday)) weeks.set(monday, []);
+  weeks.get(monday).push(entry);
+}
+const group = ([monday, list]) => {
+  const n = startKey ? weekNumber(monday, startKey) : 0;
+  const minutes = list.reduce((sum, [, day]) => sum + dayMin(day), 0);
+  return `
+    <section class="week-group">
+      <header class="week-group-header">
+        <h2 class="week-group-title">${n >= 1 ? `Week ${n}` : 'Before Week 1'}<span class="week-group-range">${shortDate(monday)} - ${shortDate(addDays(monday, 6))}</span></h2>
+        <p class="week-group-total">${fmt(minutes)}</p>
+      </header>
+      ${list.map(row).join('')}
+    </section>`;
+};
+
 $('[data-bind="list"]').innerHTML = entries.length
-  ? entries.map(row).join('')
-  : '<p class="card card-note">No entries yet. Tap "+ Log today" on the Home page to add your first day.</p>';
+  ? summary + [...weeks].map(group).join('')
+  : `<div class="empty-state">
+       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+       <p class="empty-title">No entries yet</p>
+       <p class="empty-text">Tap "+ Log today" on the Home page to add your first day.</p>
+     </div>`;
 
 // ================= CALENDAR VIEW =================
 const STATUS_LABEL = { complete: 'Complete', open: 'In progress', 'needs-notes': 'Needs notes', 'needs-photo': 'Needs photo' };

@@ -15,8 +15,15 @@
   --color-warn: #b45309;
   --color-on-warn: #ffffff;
   --color-danger: #b42318;
+  --color-success: #15803d;
   --hero-from: #0b6e8a;          /* gradient of the highlighted progress card */
   --hero-to: #0e87a3;
+
+  /* soft tints, made from the colors above so every color theme gets them for free */
+  --color-warn-soft: #faeee0;
+  --color-danger-soft: #fbe9e7;
+  --color-success-soft: #e2f3e8;
+  --color-field: #f3f6fa;
 
   /* spacing scale */
   --space-1: 4px;
@@ -24,16 +31,20 @@
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
+  --space-6: 32px;
 
   /* shape, shadow, type */
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(20, 33, 61, .06), 0 6px 18px rgba(20, 33, 61, .06);
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgba(20, 33, 61, .05), 0 8px 24px rgba(20, 33, 61, .07);
+  --shadow-lift: 0 2px 4px rgba(20, 33, 61, .06), 0 14px 32px rgba(20, 33, 61, .12);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 
   /* layout sizes */
-  --tabbar-height: 64px;
-  --sidebar-width: 230px;
+  --tabbar-height: 56px;
+  --tabbar-gap: 8px;            /* the phone menu floats this far above the screen edge */
+  --sidebar-width: 220px;
 }
 
 /* Dark theme: js/theme-init.js sets <html data-theme="dark"> (from the saved choice or the phone setting) */
@@ -50,7 +61,24 @@
   --color-warn: #fbbf24;
   --color-on-warn: #1f1300;
   --color-danger: #f87171;
+  --color-success: #4ade80;
   --hero-from: #0c4a63;
   --hero-to: #0b6e8a;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .28);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, .4), 0 14px 32px rgba(0, 0, 0, .4);
+  --color-warn-soft: #3a2f13;
+  --color-danger-soft: #3d1f22;
+  --color-success-soft: #14321f;
+  --color-field: #111c2a;
+}
+
+/* Where the phone's browser understands color-mix(), the soft tints are built from the current color theme,
+   so every theme gets matching tints. Older browsers keep the plain colors above. */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root, :root[data-theme="dark"] {
+    --color-warn-soft: color-mix(in srgb, var(--color-warn) 13%, var(--color-surface));
+    --color-danger-soft: color-mix(in srgb, var(--color-danger) 11%, var(--color-surface));
+    --color-success-soft: color-mix(in srgb, var(--color-success) 13%, var(--color-surface));
+    --color-field: color-mix(in srgb, var(--color-bg) 70%, var(--color-surface));
+  }
 }

@@ -4,6 +4,8 @@
   "description": "One HTML file per screen, plus JavaScript that saves data on the device (localStorage):",
   "main": "index.js",
   "scripts": {
+    "build": "node copy-web.mjs",
+    "sync": "node copy-web.mjs && npx cap sync android",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

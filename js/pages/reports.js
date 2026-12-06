@@ -31,22 +31,29 @@ function info(weekStart) {
 
 const row = w => `
   <button class="card report-item" type="button" data-week="${w.weekStart}">
-    <div class="report-item-title">
-      <b>Week ${w.number}</b>
-      ${w.weekStart === mondayOf(todayKey()) ? '<span class="tag">This week</span>' : ''}
-      <span class="report-item-range">${w.range}</span>
+    <span class="report-item-badge"><small>Week</small><b>${w.number >= 1 ? w.number : '-'}</b></span>
+    <div class="report-item-body">
+      <div class="report-item-title">
+        <span class="report-item-range">${w.range}</span>
+        ${w.weekStart === mondayOf(todayKey()) ? '<span class="tag">This week</span>' : ''}
+      </div>
+      <p class="report-item-meta">${plural(w.daysLogged, 'day')} logged \u00b7 ${fmt(w.minutes)} \u00b7 ${plural(w.photos, 'photo')}</p>
+      <div class="report-item-flags">
+        ${w.saved ? `<span class="tag">${isBasicReport(w.saved) ? 'Draft' : 'Academic version'}</span>` : '<span class="tag">Not generated</span>'}
+        ${w.outdated ? '<span class="tag tag-over">Logs changed since</span>' : ''}
+        ${w.missing ? `<span class="tag tag-late">${plural(w.missing, 'day')} without Tasks done</span>` : ''}
+      </div>
     </div>
-    <p class="report-item-meta">${plural(w.daysLogged, 'day')} logged \u00b7 ${fmt(w.minutes)} \u00b7 ${plural(w.photos, 'photo')}</p>
-    <div class="report-item-flags">
-      ${w.saved ? `<span class="tag">${isBasicReport(w.saved) ? 'Draft' : 'Academic version'}</span>` : '<span class="tag">Not generated</span>'}
-      ${w.outdated ? '<span class="tag tag-over">Logs changed since</span>' : ''}
-      ${w.missing ? `<span class="tag tag-late">${plural(w.missing, 'day')} without Tasks done</span>` : ''}
-    </div>
+    <svg class="icon report-item-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
   </button>`;
 
 $('[data-bind="list"]').innerHTML = weeks.length
   ? weeks.map(weekStart => row(info(weekStart))).join('')
-  : '<p class="card card-note">No weeks yet. Log your first day on the Home page and it will appear here.</p>';
+  : `<div class="empty-state">
+       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
+       <p class="empty-title">No weeks yet</p>
+       <p class="empty-text">Log your first day on the Home page and its week will appear here.</p>
+     </div>`;
 
 $('[data-bind="list"]').addEventListener('click', e => {
   const button = e.target.closest('[data-week]');
