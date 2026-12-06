@@ -231,7 +231,50 @@ a.calendar-day { transition: transform .15s var(--ease), filter .15s; }
 .day-note { margin-top: 1px; overflow: hidden; font-size: .8rem; color: var(--color-muted); white-space: nowrap; text-overflow: ellipsis; }
 .day-hours { font-weight: 800; letter-spacing: -.01em; }
 
-/* ---- day-summary (top of the Edit day screen) ---- */
+/* ---- multi-select mode ---- */
+.day-item.select-mode { grid-template-columns: 44px auto minmax(0, 1fr) auto; }
+.day-item.select-mode .day-checkbox { display: flex; align-items: center; justify-content: center; width: 44px; }
+.day-item.select-mode input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--color-brand); cursor: pointer; }
+.day-item.select-mode .day-date { width: 40px; }
+.day-item.select-mode .day-date { display: grid; place-items: center; width: 40px; }
+
+/* Selected row highlight */
+.day-item.selected { background: var(--color-brand-soft); border-color: var(--color-brand); }
+.day-item.selected::before { background: var(--color-brand); }
+
+/* ---- delete bar (fixed at bottom when selecting) ---- */
+.delete-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  padding: var(--space-3) var(--space-4); padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-surface); border-top: 1px solid var(--color-line);
+  box-shadow: 0 -4px 16px rgba(20, 33, 61, .1);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+}
+.delete-bar-count { font-size: .9rem; font-weight: 600; color: var(--color-text); }
+@media (min-width: 768px) {
+  .delete-bar {
+    left: var(--sidebar-width); right: 0;
+    max-width: calc(100vw - var(--sidebar-width));
+    margin: 0 auto;
+    border-radius: var(--radius) var(--radius) 0 0;
+    justify-content: center;  /* center content on desktop */
+  }
+}
+
+/* Checkbox visual feedback */
+.day-item input[type="checkbox"] {
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+.day-item input[type="checkbox"]:checked {
+  accent-color: var(--color-brand);
+}
+.day-item input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* ---- screen-header-actions (for multiple buttons) ---- */
+.screen-header-actions { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
 .day-summary { text-align: center; color: #fff; background: linear-gradient(135deg, var(--hero-from), var(--hero-to)); border: 0; box-shadow: var(--shadow-lift); }
 .day-summary .week-badge { color: #fff; background: rgba(255, 255, 255, .2); }
 .day-summary-weekday { font-size: .8rem; opacity: .85; }

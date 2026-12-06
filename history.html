@@ -32,8 +32,12 @@
   <section class="screen" id="history">
     <header class="screen-header">
       <h1 class="screen-title">History</h1>
-      <!-- Switches between the list and the calendar (history.js sets the icon) -->
-      <button class="btn-icon screen-header-action" type="button" id="view-toggle"></button>
+      <div class="screen-header-actions">
+        <button class="btn-icon screen-header-action" type="button" id="select-toggle" aria-label="Select entries" style="display:none;">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18M3 9h18M3 3h18"/></svg>
+        </button>
+        <button class="btn-icon screen-header-action" type="button" id="view-toggle"></button>
+      </div>
     </header>
 
     <!-- history.js fills this list: one link per logged day, opening edit-day.html?date=... -->
@@ -41,6 +45,12 @@
 
     <!-- Calendar view: history.js draws it -->
     <div class="card calendar" data-bind="calendar" hidden></div>
+
+    <!-- Multi-delete confirmation bar -->
+    <div class="delete-bar" id="delete-bar" hidden>
+      <span class="delete-bar-count" id="delete-bar-count">0 selected</span>
+      <button class="btn btn-danger btn-block" type="button" id="delete-selected">Delete selected</button>
+    </div>
   </section>
 
 
