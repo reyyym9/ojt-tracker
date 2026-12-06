@@ -31,13 +31,17 @@ export function overall(days, settings) {
 
 // Estimated last day: count working days forward from tomorrow.
 // Work days are the first `daysPerWeek` days of the week, starting Monday.
+// Skips holidays that fall on work days.
 export function finishDate(leftMin, settings) {
   if (leftMin <= 0) return null;
   let daysToGo = Math.ceil(leftMin / (settings.hoursPerDay * 60));
   const d = new Date();
+  const holidays = new Set((settings.holidays || []).map(h => (h.date || h).split('T')[0])); // normalize to YYYY-MM-DD
   while (daysToGo > 0) {
     d.setDate(d.getDate() + 1);
-    if ((d.getDay() + 6) % 7 < settings.daysPerWeek) daysToGo--;
+    const dow = (d.getDay() + 6) % 7; // Mon=0..Sun=6
+    const key = keyOf(d);
+    if (dow < settings.daysPerWeek && !holidays.has(key)) daysToGo--;
   }
   return keyOf(d);
 }

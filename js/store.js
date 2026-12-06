@@ -9,6 +9,7 @@ const defaults = () => ({
   settings: {
     required: 240, company: '', officialIn: '08:00', hoursPerDay: 8, daysPerWeek: 5,
     remind: { in: { on: false, time: '07:45' }, out: { on: false, time: '17:00' } },
+    holidays: [], // array of { date: 'YYYY-MM-DD', name: 'Holiday name' }
   },
   days: {}, reports: {},
 });
@@ -18,9 +19,8 @@ function normalize(saved) {
   const base = defaults().settings, s = (saved && saved.settings) || {};
   const days = {};
   for (const [key, d] of Object.entries((saved && saved.days) || {})) {
-    const images = Array.isArray(d.images) ? d.images.map(String) : []; // ids of photos kept in IndexedDB (see images.js)
+    const images = Array.isArray(d.images) ? d.images.map(String) : [];
     const hasCaption = id => typeof d.captions?.[id] === 'string' && d.captions[id].trim();
-    // Old entries had one note called `log`; it becomes the "tasks" note
     days[key] = {
       mode: d.mode === 'whole' ? 'whole' : 'split', am: { ...d.am }, pm: { ...d.pm },
       tasks: String(d.tasks ?? d.log ?? ''), challenges: String(d.challenges || ''), solutions: String(d.solutions || ''),
@@ -31,7 +31,16 @@ function normalize(saved) {
   for (const [week, r] of Object.entries((saved && saved.reports) || {})) {
     if (r && typeof r.text === 'string') reports[week] = { text: r.text, generatedAt: Number(r.generatedAt) || 0, fingerprint: String(r.fingerprint || '') };
   }
-  return { settings: { ...base, ...s, remind: { ...base.remind, ...s.remind } }, days, reports };
+  // Normalize holidays: support both old string[] and new object[] formats
+  let holidays = [];
+  if (Array.isArray(s.holidays)) {
+    holidays = s.holidays.map(h => {
+      if (typeof h === 'string') return { date: h, name: '' };
+      if (h && typeof h.date === 'string') return { date: h.date, name: String(h.name || '') };
+      return null;
+    }).filter(Boolean);
+  }
+  return { settings: { ...base, ...s, remind: { ...base.remind, ...s.remind }, holidays }, days, reports };
 }
 
 let db = defaults();
