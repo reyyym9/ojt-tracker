@@ -11,27 +11,20 @@ import { remindersSupported, applyReminders, workDaysText, exactAlarmsAllowed, o
 const settings = getSettings();
 const field = id => $('#' + id);
 
-// ---- Philippine holidays 2026–2027 (official until Apr 9, 2027; rest are projected) ----
+// ---- Philippine holidays (custom list) ----
 const PH_HOLIDAYS = [
+  { date: '2026-12-24', name: 'Christmas Eve' },
   { date: '2026-12-25', name: 'Christmas Day' },
   { date: '2026-12-30', name: 'Rizal Day' },
   { date: '2026-12-31', name: 'New Year\'s Eve' },
   { date: '2027-01-01', name: 'New Year\'s Day' },
-  { date: '2027-02-25', name: 'EDSA People Power Revolution Anniversary' },
+  { date: '2027-01-20', name: 'Tarlac City Fiesta' },
+  { date: '2027-02-08', name: 'Ramadan' },
+  { date: '2027-02-25', name: 'People Power Anniversary' },
+  { date: '2027-03-10', name: 'Eid Al-Fitr' },
   { date: '2027-04-01', name: 'Maundy Thursday' },
   { date: '2027-04-02', name: 'Good Friday' },
-  { date: '2027-04-03', name: 'Black Saturday' },
   { date: '2027-04-09', name: 'Araw ng Kagitingan (Day of Valor)' },
-  { date: '2027-05-01', name: 'Labor Day' },
-  { date: '2027-06-12', name: 'Independence Day' },
-  { date: '2027-08-21', name: 'Ninoy Aquino Day' },
-  { date: '2027-08-30', name: 'National Heroes Day' },
-  { date: '2027-11-01', name: 'All Saints\' Day' },
-  { date: '2027-11-02', name: 'All Souls\' Day' },
-  { date: '2027-11-30', name: 'Bonifacio Day' },
-  { date: '2027-12-25', name: 'Christmas Day' },
-  { date: '2027-12-30', name: 'Rizal Day' },
-  { date: '2027-12-31', name: 'New Year\'s Eve' },
 ];
 
 // ---- load saved values into the form ----
@@ -128,19 +121,10 @@ field('add-holiday').addEventListener('click', () => {
 });
 
 field('load-ph-holidays').addEventListener('click', () => {
-  const current = getSettings().holidays || [];
-  const existingDates = new Set(current.map(h => h.date || h));
-  let added = 0;
-  for (const h of PH_HOLIDAYS) {
-    if (!existingDates.has(h.date)) {
-      current.push(h);
-      existingDates.add(h.date);
-      added++;
-    }
+  if (confirm('Replace all current holidays with this list?')) {
+    saveHolidays([...PH_HOLIDAYS]);
+    alert('Loaded Philippine holidays (12 dates). Previous holidays replaced.');
   }
-  current.sort((a, b) => (a.date || a).localeCompare(b.date || b));
-  saveHolidays(current);
-  alert(`Loaded Philippine holidays. Added ${added} new dates.`);
 });
 
 const reminderNote = chosen => remindersSupported
