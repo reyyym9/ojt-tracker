@@ -13,7 +13,9 @@ const startKey = firstLoggedKey(allDays()); // first logged day = start of Week 
 function renderOverview() {
   const o = overall(allDays(), settings);
   const hour = new Date().getHours();
-  setText('greeting', hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
+  const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const name = settings.internName ? `, ${settings.internName}` : '';
+  setText('greeting', greet + name);
   setText('company', settings.company || 'Set your company in Settings');
   setText('percent', o.pct.toFixed(1) + '%');
   setText('detail', `${fmt(o.done)} of ${settings.required}h done`);

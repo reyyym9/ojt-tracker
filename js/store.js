@@ -10,6 +10,7 @@ const defaults = () => ({
     required: 240, company: '', officialIn: '08:00', hoursPerDay: 8, daysPerWeek: 5,
     remind: { in: { on: false, time: '07:45' }, out: { on: false, time: '17:00' } },
     holidays: [], // array of { date: 'YYYY-MM-DD', name: 'Holiday name' }
+    internName: '', designation: '', supervisorName: '',
   },
   days: {}, reports: {},
 });
@@ -40,7 +41,17 @@ function normalize(saved) {
       return null;
     }).filter(Boolean);
   }
-  return { settings: { ...base, ...s, remind: { ...base.remind, ...s.remind }, holidays }, days, reports };
+  return {
+    settings: {
+      ...base, ...s,
+      remind: { ...base.remind, ...s.remind },
+      holidays,
+      internName: s.internName || '',
+      designation: s.designation || '',
+      supervisorName: s.supervisorName || '',
+    },
+    days, reports
+  };
 }
 
 let db = defaults();

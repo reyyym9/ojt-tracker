@@ -1,9 +1,10 @@
 // WEEKLY REPORT (report.html?week=2026-11-02): the draft or academic narrative, copy / download, and the week's photos.
-import { $, setText, esc, todayKey, mondayOf, addDays, shortDate, dayLabel } from '../util.js';
+import { $, setText, esc, todayKey, mondayOf, addDays, shortDate, dayLabel, fmt } from '../util.js';
 import { allDays, getReport, getSettings } from '../store.js';
-import { firstLoggedKey, weekNumber } from '../calc.js';
+import { firstLoggedKey, weekNumber, dayMin } from '../calc.js';
 import { weekEntries, buildReport, generateReport, isOutdated, isBasicReport, buildPrompt, checkAiAnswer, saveAiAnswer } from '../report-writer.js';
 import { getImage } from '../images.js';
+import { downloadNarrativeReport, downloadIdarReport, saveAs } from '../report-templates.js';
 import '../autosize.js';
 
 // Which week? The ?week=... part of the address (a Monday). Falls back to the current week.
@@ -13,7 +14,7 @@ const days = allDays();
 const startKey = firstLoggedKey(days);
 const number = startKey ? weekNumber(weekStart, startKey) : 0;
 const weekRange = `${shortDate(weekStart)} - ${shortDate(addDays(weekStart, 6))}`;
-setText('week', `${number >= 1 ? `Week ${number} \u00b7 ` : ''}${weekRange}`);
+setText('week', `${number >= 1 ? `Week ${number} · ` : ''}${weekRange}`);
 
 // ---- the narrative: a draft follows the latest logs; a saved academic version stays until replaced ----
 const { paragraphs: fresh, missing } = buildReport(weekStart, days);
@@ -75,24 +76,6 @@ $('#save-ai-btn').addEventListener('click', () => {
   location.reload();
 });
 
-const toBase64 = blob => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => resolve(reader.result.split(',')[1]);
-  reader.onerror = () => reject(reader.error);
-  reader.readAsDataURL(blob);
-});
-
-const saveAs = async (blob, name) => { // saves `blob` under `name`
-  const { Filesystem, Share } = window.Capacitor?.Plugins || {};
-  if (Filesystem && Share) { // Android app: save a temporary file, then open the share sheet
-    const { uri } = await Filesystem.writeFile({ path: name, data: await toBase64(blob), directory: 'CACHE' });
-    await Share.share({ title: name, files: [uri] });
-    return;
-  }
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob); link.download = name; link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-};
 const fileBase = number >= 1 ? `week-${number}` : weekStart;
 $('#download-btn').addEventListener('click', () => saveAs(new Blob([text], { type: 'text/plain' }), `weekly-report-${fileBase}.txt`));
 
@@ -119,7 +102,7 @@ const photoSize = blob => new Promise((resolve, reject) => {
   image.src = url;
 });
 
-// Word export: Times New Roman 12, justified, 1.5 line spacing, first-line indent, then the photos
+// Original Word export (kept for compatibility)
 async function buildWordFile() {
   const { Document, Packer, Paragraph, TextRun, ImageRun, AlignmentType } = window.docx;
   const font = 'Times New Roman';
@@ -170,6 +153,41 @@ $('#docx-btn').addEventListener('click', async e => {
   button.textContent = 'Preparing...';
   try { await buildWordFile(); }
   catch (error) { alert(`Could not create the Word file. ${error.message}`); }
+  button.disabled = false;
+  button.textContent = label;
+});
+
+// ---- Download Narrative Report (docx.js direct) ----
+console.log('[report.js] Attaching narrative download handler');
+$('#download-narrative-docx').addEventListener('click', async e => {
+  const button = e.currentTarget, label = button.textContent;
+  console.log('[report.js] Narrative download clicked');
+  button.disabled = true;
+  button.textContent = 'Preparing...';
+  try {
+    const { blob, filename } = await downloadNarrativeReport(weekStart, entries, paragraphs, startKey);
+    await saveAs(blob, filename);
+  } catch (error) {
+    console.error('[report.js] Narrative download error:', error);
+    alert(`Could not create the Word file. ${error.message}`);
+  }
+  button.disabled = false;
+  button.textContent = label;
+});
+
+// ---- Download IDAR (docx.js direct) ----
+$('#download-idar-docx').addEventListener('click', async e => {
+  const button = e.currentTarget, label = button.textContent;
+  console.log('[report.js] IDAR download clicked');
+  button.disabled = true;
+  button.textContent = 'Preparing...';
+  try {
+    const { blob, filename } = await downloadIdarReport(weekStart, entries, startKey);
+    await saveAs(blob, filename);
+  } catch (error) {
+    console.error('[report.js] IDAR download error:', error);
+    alert(`Could not create the Word file. ${error.message}`);
+  }
   button.disabled = false;
   button.textContent = label;
 });

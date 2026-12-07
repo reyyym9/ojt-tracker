@@ -30,6 +30,9 @@ const PH_HOLIDAYS = [
 // ---- load saved values into the form ----
 field('required-hours').value = settings.required;
 field('company-name').value = settings.company;
+field('intern-name').value = settings.internName || '';
+field('designation').value = settings.designation || '';
+field('supervisor-name').value = settings.supervisorName || '';
 field('official-time-in').value = settings.officialIn;
 field('hours-per-day').value = settings.hoursPerDay;
 field('days-per-week').value = settings.daysPerWeek;
@@ -47,6 +50,9 @@ $('form').addEventListener('submit', e => {
     ...current,
     required: Number(field('required-hours').value),
     company: field('company-name').value.trim(),
+    internName: field('intern-name').value.trim(),
+    designation: field('designation').value.trim(),
+    supervisorName: field('supervisor-name').value.trim(),
     officialIn: field('official-time-in').value,
     hoursPerDay: Number(field('hours-per-day').value),
     daysPerWeek: Number(field('days-per-week').value),
