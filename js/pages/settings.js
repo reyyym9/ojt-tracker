@@ -87,9 +87,11 @@ function renderHolidays() {
   list.innerHTML = holidays.map(h => {
     const date = h.date || h;
     const name = h.name || '';
+    // T00:00:00 parses as local time, so the weekday never shifts a day
+    const weekday = new Date(`${date}T00:00:00`).toLocaleDateString('en-US', { weekday: 'long' });
     return `
       <span class="tag" style="background:var(--color-warn-soft);color:var(--color-on-warn);cursor:pointer;" data-date="${date}">
-        <strong>${date}</strong>${name ? ` — ${name}` : ''} <span style="margin-left:6px;">×</span>
+        <strong>${date}</strong> (${weekday})${name ? ` — ${name}` : ''} <span style="margin-left:6px;">×</span>
       </span>
     `;
   }).join('');
