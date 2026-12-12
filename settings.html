@@ -111,22 +111,36 @@
       <section class="card">
         <h2 class="card-title"><span class="card-title-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Work schedule</h2>
         <div class="form-group">
+          <label class="field-label" for="ojt-start-date">OJT start date</label>
+          <input class="field" type="date" id="ojt-start-date">
+          <p class="card-note">Optional. If left blank, the estimated finish date counts from the day you first log your time.</p>
+        </div>
+        <div class="form-group">
           <label class="field-label" for="official-time-in">Official time in</label>
           <input class="field" type="time" id="official-time-in" value="08:00">
+        </div>
+        <div class="form-group">
+          <label class="field-label">My work days</label>
+          <div id="work-days">
+            <label class="tag"><input type="checkbox" name="work-day" value="0">Mon</label>
+            <label class="tag"><input type="checkbox" name="work-day" value="1">Tue</label>
+            <label class="tag"><input type="checkbox" name="work-day" value="2">Wed</label>
+            <label class="tag"><input type="checkbox" name="work-day" value="3">Thu</label>
+            <label class="tag"><input type="checkbox" name="work-day" value="4">Fri</label>
+            <label class="tag"><input type="checkbox" name="work-day" value="5">Sat</label>
+            <label class="tag"><input type="checkbox" name="work-day" value="6">Sun</label>
+          </div>
+          <p class="card-note" id="work-days-note" style="margin-top:6px;"></p>
         </div>
         <div class="form-group">
           <label class="field-label" for="hours-per-day">Hours per day</label>
           <input class="field" type="number" id="hours-per-day" min="1" max="24" value="8">
         </div>
-        <div class="form-group">
-          <label class="field-label" for="days-per-week">Days per week</label>
-          <input class="field" type="number" id="days-per-week" min="1" max="7" value="5">
-        </div>
       </section>
 
       <section class="card">
         <h2 class="card-title"><span class="card-title-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 11h1M15 11h1M9 16h1M15 16h1"/></svg></span>Holidays</h2>
-        <p class="card-note">Non-working holidays are excluded from the estimated finish date. Only holidays within your OJT period are counted.</p>
+        <p class="card-note">Non-working holidays are excluded from the estimated finish date. Only holidays that fall on your work days are counted.</p>
         <div class="form-group">
           <label class="field-label" for="holiday-date">Add holiday</label>
           <div style="display:flex;gap:8px;">

@@ -1,5 +1,5 @@
 // CALC: all the math (hours, late, overtime, progress). No page code in here.
-import { toMin, keyOf, parseKey, mondayOf } from './util.js';
+import { toMin, keyOf, parseKey, mondayOf, todayKey } from './util.js';
 
 export const GRACE_MINUTES = 0; // minutes after the official time in that still count as on time
 const sum = list => list.reduce((a, b) => a + b, 0);
@@ -29,19 +29,32 @@ export function overall(days, settings) {
   };
 }
 
-// Estimated last day: count working days forward from tomorrow.
-// Work days are the first `daysPerWeek` days of the week, starting Monday.
-// Skips holidays that fall on work days.
+// Which weekdays are work days? array of Mon=0..Sun=6 (e.g. [0,1,2,3] = Mon-Thu)
+const isWorkDay = (dow, workDays) => Array.isArray(workDays) && workDays.includes(dow);
+
+// The day OJT started: the date set in Settings, or the first logged day when it is not set.
+export function ojtStartKey(settings, days = {}) {
+  const set = settings.startDate;
+  if (set && /^\d{4}-\d{2}-\d{2}$/.test(set)) return set;
+  return firstLoggedKey(days);
+}
+
+// Estimated last day: count working days forward from tomorrow, skipping holidays.
+// Hours already logged are subtracted by the caller (leftMin), so days already worked
+// are accounted for. If an OJT start date is set and it is still in the future,
+// counting begins on that date instead of tomorrow.
 export function finishDate(leftMin, settings) {
   if (leftMin <= 0) return null;
-  let daysToGo = Math.ceil(leftMin / (settings.hoursPerDay * 60));
-  const d = new Date();
+  const workDays = settings.workDays || [0, 1, 2, 3, 4]; // default Mon-Fri
   const holidays = new Set((settings.holidays || []).map(h => (h.date || h).split('T')[0])); // normalize to YYYY-MM-DD
+  let daysToGo = Math.ceil(leftMin / (settings.hoursPerDay * 60));
+  const start = settings.startDate && /^\d{4}-\d{2}-\d{2}$/.test(settings.startDate) ? settings.startDate : null;
+  const d = start && start > todayKey() ? parseKey(start) : new Date();
   while (daysToGo > 0) {
     d.setDate(d.getDate() + 1);
     const dow = (d.getDay() + 6) % 7; // Mon=0..Sun=6
     const key = keyOf(d);
-    if (dow < settings.daysPerWeek && !holidays.has(key)) daysToGo--;
+    if (isWorkDay(dow, workDays) && !holidays.has(key)) daysToGo--;
   }
   return keyOf(d);
 }

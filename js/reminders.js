@@ -12,14 +12,14 @@ const MESSAGES = {
 const ALL_IDS = [1, 2, 3, 4, 5, 6, 7].flatMap(weekday => [BASE_ID.in + weekday, BASE_ID.out + weekday]);
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-// Work days start on Monday: 5 days = Monday to Friday, 6 = Monday to Saturday, 7 = every day.
-// Weekday numbers follow the plugin: 1 = Sunday ... 7 = Saturday.
-export const workDays = daysPerWeek => [2, 3, 4, 5, 6, 7, 1].slice(0, Math.min(7, Math.max(1, Math.round(Number(daysPerWeek)) || 5)));
+// Converts Mon=0..Sun=6 to plugin weekday numbers (1 = Sunday ... 7 = Saturday)
+export const workDays = workDaysArr => (workDaysArr || [0, 1, 2, 3, 4]).map(dow => dow === 6 ? 1 : dow + 2);
 
-export function workDaysText(daysPerWeek) {
-  const days = workDays(daysPerWeek).map(weekday => DAY_NAMES[weekday - 1]);
+// "every day", "on Sunday", "Monday, Wednesday, Friday"
+export function workDaysText(workDaysArr) {
+  const days = [...(workDaysArr || [0, 1, 2, 3, 4])].sort((a, b) => a - b).map(dow => DAY_NAMES[(dow + 1) % 7]);
   if (days.length === 7) return 'every day';
-  return days.length === 1 ? `on ${days[0]}` : `${days[0]} to ${days[days.length - 1]}`;
+  return days.length === 1 ? `on ${days[0]}` : days.join(', ');
 }
 
 const isTime = value => /^\d{2}:\d{2}$/.test(value || '');
@@ -39,7 +39,7 @@ export async function applyReminders(settings, { ask = false } = {}) {
   await notifications.schedule({
     notifications: kinds.flatMap(kind => {
       const [hour, minute] = settings.remind[kind].time.split(':').map(Number);
-      return workDays(settings.daysPerWeek).map(weekday => ({
+      return workDays(settings.workDays).map(weekday => ({
         id: BASE_ID[kind] + weekday,
         ...MESSAGES[kind],
         schedule: { on: { weekday, hour, minute }, allowWhileIdle: true },

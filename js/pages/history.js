@@ -1,11 +1,11 @@
 // HISTORY (history.html): every logged day, as a list or as a month calendar.
 import { $, esc, fmt, parseKey, monthShort, weekday, longDate, shortDate, keyOf, todayKey, mondayOf, addDays } from '../util.js';
 import { getSettings, allDays } from '../store.js';
-import { dayMin, lateMin, overtimeMin, dayStatus, isLogged, firstLoggedKey, weekNumber } from '../calc.js';
+import { dayMin, lateMin, overtimeMin, dayStatus, isLogged, ojtStartKey, weekNumber } from '../calc.js';
 import { deleteDay } from '../store.js';
 
 const settings = getSettings(), days = allDays();
-const startKey = firstLoggedKey(days);                          // start of Week 1
+const startKey = ojtStartKey(settings, days);                   // OJT start date, or first logged day when not set
 const entries = Object.entries(days).filter(([, day]) => isLogged(day)).sort((a, b) => b[0].localeCompare(a[0])); // newest first
 
 // ================= MULTI-SELECT STATE =================

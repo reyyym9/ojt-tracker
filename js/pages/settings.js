@@ -10,6 +10,7 @@ import { remindersSupported, applyReminders, workDaysText, exactAlarmsAllowed, o
 
 const settings = getSettings();
 const field = id => $('#' + id);
+const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 // ---- Philippine holidays (custom list) ----
 const PH_HOLIDAYS = [
@@ -35,11 +36,12 @@ field('designation').value = settings.designation || '';
 field('supervisor-name').value = settings.supervisorName || '';
 field('official-time-in').value = settings.officialIn;
 field('hours-per-day').value = settings.hoursPerDay;
-field('days-per-week').value = settings.daysPerWeek;
+field('ojt-start-date').value = settings.startDate || '';
 field('remind-in-on').checked = settings.remind.in.on;
 field('remind-in-time').value = settings.remind.in.time;
 field('remind-out-on').checked = settings.remind.out.on;
 field('remind-out-time').value = settings.remind.out.time;
+renderWorkDays();
 renderHolidays();
 
 // ---- save button ----
@@ -55,7 +57,8 @@ $('form').addEventListener('submit', e => {
     supervisorName: field('supervisor-name').value.trim(),
     officialIn: field('official-time-in').value,
     hoursPerDay: Number(field('hours-per-day').value),
-    daysPerWeek: Number(field('days-per-week').value),
+    workDays: readWorkDays(),
+    startDate: field('ojt-start-date').value,
     remind: readReminders(),
   };
   saveSettings(chosen);
@@ -63,6 +66,49 @@ $('form').addEventListener('submit', e => {
   button.textContent = 'Saved!';
   setTimeout(() => { button.textContent = 'Save settings'; }, 1500);
   updateReminders(chosen);
+});
+
+// ---- work days: the weekdays the user actually works (Mon=0 .. Sun=6) ----
+function renderWorkDays() {
+  const saved = getSettings().workDays || [0, 1, 2, 3, 4];
+  document.querySelectorAll('#work-days .tag').forEach(tag => {
+    const dow = Number(tag.firstElementChild.value);
+    tag.classList.toggle('picked', saved.includes(dow));
+    tag.firstElementChild.checked = saved.includes(dow); // keep DOM state in sync
+  });
+  updateWorkDaysNote();
+}
+
+function readWorkDays() {
+  return [...document.querySelectorAll('#work-days .tag.picked')]
+    .map(tag => Number(tag.firstElementChild.value))
+    .sort((a, b) => a - b);
+}
+
+// Keeps the count and the note in step with the picks
+function updateWorkDaysNote() {
+  const days = readWorkDays();
+  const note = $('#work-days-note');
+  if (!days.length) {
+    note.textContent = 'Pick at least one work day. The estimated finish date needs it.';
+    return;
+  }
+  note.textContent = `${days.length} day${days.length > 1 ? 's' : ''} a week: ${days.map(d => DAY_LABELS[d]).join(', ')}.`;
+}
+
+// Changing a tag saves it right away and refreshes reminders
+document.querySelectorAll('#work-days .tag').forEach(tag => {
+  tag.addEventListener('click', e => {
+    e.preventDefault();   // stop the label re-clicking its hidden checkbox (would toggle twice)
+    tag.classList.toggle('picked');
+    tag.firstElementChild.checked = tag.classList.contains('picked');
+    const days = readWorkDays();
+    if (!days.length) { tag.classList.toggle('picked'); return; }   // at least one day is required
+    const chosen = { ...getSettings(), workDays: days };
+    saveSettings(chosen);
+    updateWorkDaysNote();
+    updateReminders(chosen);
+  });
 });
 
 // ---- reminders: phone notifications in the Android app ----
@@ -136,7 +182,7 @@ field('load-ph-holidays').addEventListener('click', () => {
 });
 
 const reminderNote = chosen => remindersSupported
-  ? `Reminders save automatically and ring on this phone ${workDaysText(chosen.daysPerWeek)}, based on Days per week.`
+  ? `Reminders save automatically and ring on this phone ${workDaysText(chosen.workDays)}, based on your work days.`
   : 'Reminders ring in the Android app. Sign in there and your choices here sync to it.';
 field('remind-note').textContent = reminderNote(settings);
 

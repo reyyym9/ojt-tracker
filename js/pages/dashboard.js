@@ -1,14 +1,14 @@
 // DASHBOARD (index.html): progress numbers + weekly chart.
 import { $, setText, todayKey, mondayOf, addDays, shortDate, longDate, fmt, esc, dayLabel } from '../util.js';
 import { getSettings, allDays, getDay } from '../store.js';
-import { overall, dayMin, finishDate, firstLoggedKey, weekNumber } from '../calc.js';
+import { overall, dayMin, finishDate, ojtStartKey, weekNumber } from '../calc.js';
 import { weekEntries, generateReport } from '../report-writer.js';
 import { getImage } from '../images.js';
 import { getReport } from '../store.js';
 
 const settings = getSettings();
 let weekStart = mondayOf(todayKey()); // Monday of the week shown in the chart
-const startKey = firstLoggedKey(allDays()); // first logged day = start of Week 1
+const startKey = ojtStartKey(settings, allDays()); // OJT start date, or the first logged day when not set
 
 function renderOverview() {
   const o = overall(allDays(), settings);

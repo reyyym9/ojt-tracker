@@ -1,5 +1,7 @@
 // STORE: the app's "backend". Saves everything in the browser/phone with localStorage (works offline).
-//   settings : { required, company, officialIn, hoursPerDay, daysPerWeek, remind:{in:{on,time}, out:{on,time}} }
+//   settings : { required, company, officialIn, hoursPerDay, workDays:[dow..], startDate, remind:{in:{on,time}, out:{on,time}} }
+//   workDays : array of Mon=0..Sun=6 (e.g. [0,1,2,3] = Mon-Thu)
+//   startDate: 'YYYY-MM-DD' optional OJT start date; when unset, first logged day is used
 //   reports  : { "2026-11-02": { text, generatedAt } }  (key = Monday of the week; the saved weekly report)
 //   days     : { "2026-11-03": { mode: "split" | "whole", am:{in,out}, pm:{in,out}, tasks, challenges, solutions, images:[photoIds], captions:{ photoId: text } } }
 //              (in "whole" mode the whole-day times are kept in `am`)
@@ -7,7 +9,9 @@ const KEY = 'ojt-diy-v1';
 
 const defaults = () => ({
   settings: {
-    required: 240, company: '', officialIn: '08:00', hoursPerDay: 8, daysPerWeek: 5,
+    required: 240, company: '', officialIn: '08:00', hoursPerDay: 8,
+    workDays: [0, 1, 2, 3, 4], // Mon-Fri by default
+    startDate: '', // YYYY-MM-DD; when unset first logged day is used
     remind: { in: { on: false, time: '07:45' }, out: { on: false, time: '17:00' } },
     holidays: [], // array of { date: 'YYYY-MM-DD', name: 'Holiday name' }
     internName: '', designation: '', supervisorName: '',
@@ -32,6 +36,19 @@ function normalize(saved) {
   for (const [week, r] of Object.entries((saved && saved.reports) || {})) {
     if (r && typeof r.text === 'string') reports[week] = { text: r.text, generatedAt: Number(r.generatedAt) || 0, fingerprint: String(r.fingerprint || '') };
   }
+  // Work days: array of Mon=0..Sun=6. Old data had only a day count, so rebuild
+  // the list from it ("5 days" = Mon-Fri, starting on Monday).
+  let workDays = s.workDays;
+  if (Array.isArray(s.workDays)) {
+    workDays = [...new Set(s.workDays.map(Number).filter(d => d >= 0 && d <= 6))].sort((a, b) => a - b);
+  } else if (Number.isFinite(Number(s.daysPerWeek))) {
+    workDays = [0, 1, 2, 3, 4, 5, 6].slice(0, Math.min(7, Math.max(1, Math.round(Number(s.daysPerWeek)))));
+  } else {
+    workDays = base.workDays;
+  }
+  // Start date: keep only a real date string
+  const startDate = typeof s.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.startDate) ? s.startDate : '';
+
   // Normalize holidays: support both old string[] and new object[] formats
   let holidays = [];
   if (Array.isArray(s.holidays)) {
@@ -44,6 +61,8 @@ function normalize(saved) {
   return {
     settings: {
       ...base, ...s,
+      workDays,
+      startDate,
       remind: { ...base.remind, ...s.remind },
       holidays,
       internName: s.internName || '',

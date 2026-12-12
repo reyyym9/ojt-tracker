@@ -287,6 +287,12 @@ a.calendar-day { transition: transform .15s var(--ease), filter .15s; }
 .tag-late { color: var(--color-danger); background: var(--color-danger-soft); }
 .tag-over { color: var(--color-warn); background: var(--color-warn-soft); }
 
+/* ---- work-day picker: full-width row of tags, highlight on picked (no visible checkbox) ---- */
+#work-days { display: flex; gap: var(--space-1); width: 100%; }
+#work-days .tag { flex: 1; margin-left: 0; padding: var(--space-2) var(--space-1); font-size: .75rem; text-align: center; cursor: pointer; user-select: none; }
+#work-days .tag.picked { background: var(--color-brand); color: var(--color-on-brand); }
+#work-days .tag input { position: absolute; opacity: 0; pointer-events: none; } /* hidden checkbox, still keyboard-accessible */
+
 /* ---- reminder row + switch (checkbox that looks like a toggle) ---- */
 .reminder { display: grid; grid-template-columns: minmax(0, 1fr) 140px; align-items: center; gap: var(--space-2); }
 .reminder + .reminder { margin-top: var(--space-2); }

@@ -1,7 +1,7 @@
 // WEEKLY REPORT (report.html?week=2026-11-02): the draft or academic narrative, copy / download, and the week's photos.
 import { $, setText, esc, todayKey, mondayOf, addDays, shortDate, dayLabel, fmt } from '../util.js';
 import { allDays, getReport, getSettings } from '../store.js';
-import { firstLoggedKey, weekNumber, dayMin } from '../calc.js';
+import { ojtStartKey, weekNumber, dayMin } from '../calc.js';
 import { weekEntries, buildReport, generateReport, isOutdated, isBasicReport, buildPrompt, checkAiAnswer, saveAiAnswer } from '../report-writer.js';
 import { getImage } from '../images.js';
 import { downloadNarrativeReport, downloadIdarReport, saveAs } from '../report-templates.js';
@@ -11,7 +11,7 @@ import '../autosize.js';
 const param = new URLSearchParams(location.search).get('week');
 const weekStart = /^\d{4}-\d{2}-\d{2}$/.test(param || '') ? mondayOf(param) : mondayOf(todayKey());
 const days = allDays();
-const startKey = firstLoggedKey(days);
+const startKey = ojtStartKey(getSettings(), days);
 const number = startKey ? weekNumber(weekStart, startKey) : 0;
 const weekRange = `${shortDate(weekStart)} - ${shortDate(addDays(weekStart, 6))}`;
 setText('week', `${number >= 1 ? `Week ${number} · ` : ''}${weekRange}`);

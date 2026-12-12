@@ -2,11 +2,11 @@
 // Tap a week: its saved report opens right away; if there is none yet, it asks first and generates it.
 import { $, fmt, todayKey, mondayOf, addDays, shortDate } from '../util.js';
 import { allDays, getReport } from '../store.js';
-import { dayMin, isLogged, firstLoggedKey, weekNumber } from '../calc.js';
+import { dayMin, isLogged, ojtStartKey, weekNumber } from '../calc.js';
 import { weekEntries, buildReport, generateReport, isOutdated, isBasicReport } from '../report-writer.js';
 
 const days = allDays();
-const startKey = firstLoggedKey(days);
+const startKey = ojtStartKey(getSettings(), days);
 const sum = list => list.reduce((a, b) => a + b, 0);
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
