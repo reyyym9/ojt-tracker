@@ -10,11 +10,18 @@ const key = new URLSearchParams(location.search).get('date'); // the ?date=... p
 if (!/^\d{4}-\d{2}-\d{2}$/.test(key || '')) location.replace('history.html');
 
 const saved = getDay(key);
-const whole = saved.mode === 'whole';
+let whole = saved.mode === 'whole';
 const value = id => $('#edit-' + id).value;
 
-// Show the whole-day box or the morning/afternoon boxes, depending on how the day was logged
-document.querySelectorAll('[data-mode-only]').forEach(box => { box.hidden = box.dataset.modeOnly !== saved.mode; });
+// A date with no log yet gets the "Log day" form, with the mode toggle shown; a saved day keeps its locked mode
+const isNew = !hasDay(key);
+setText('title', isNew ? 'Log day' : 'Edit day');
+$('#mode-toggle').hidden = !isNew;
+
+// Show the whole-day box or the morning/afternoon boxes, following the current mode
+const applyMode = () => document.querySelectorAll('[data-mode-only]').forEach(box => { box.hidden = box.dataset.modeOnly !== (whole ? 'whole' : 'split'); });
+applyMode();
+$('#mode-toggle').addEventListener('change', () => { whole = $('#mode-whole').checked; applyMode(); showHours(); });
 
 if (whole) { $('#edit-day-in').value = saved.am.in || ''; $('#edit-day-out').value = saved.am.out || ''; }
 else {
