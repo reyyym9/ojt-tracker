@@ -161,7 +161,9 @@ function renderCalendar() {
       if (day && isLogged(day)) { // logged: a link to edit it
         const status = dayStatus(day) === 'empty' ? 'open' : dayStatus(day);
         cells += `<a class="calendar-cell calendar-day calendar-day-${status}${today}" href="edit-day.html?date=${key}" aria-label="${longDate(key)}, ${STATUS_LABEL[status]}">${number}</a>`;
-      } else {      // not logged: plain text, nothing happens when tapped
+      } else if (key <= todayKey()) { // not logged, today or earlier: tappable, opens a blank log form for that date
+        cells += `<a class="calendar-cell calendar-day calendar-day-empty${today}" href="edit-day.html?date=${key}" aria-label="${longDate(key)}, not logged yet, tap to log">${number}</a>`;
+      } else {      // future: plain text, nothing happens when tapped
         cells += `<span class="calendar-cell calendar-day${today}">${number}</span>`;
       }
     }
@@ -178,7 +180,7 @@ function renderCalendar() {
       <span><span class="legend-dot calendar-day-open"></span>In progress</span>
       <span><span class="legend-dot calendar-day-needs-notes"></span>Needs notes</span>
     </div>
-    <p class="card-note">Tap a colored date to edit it. "Wk" is your OJT week number.</p>`;
+    <p class="card-note">Tap a colored date to edit it, or a dashed one to log a day you missed. "Wk" is your OJT week number.</p>`;
 }
 
 // ================= SWITCHING BETWEEN THE TWO =================
